@@ -1,0 +1,68 @@
+{
+  "settings": {
+    "steps": 300,
+    "context": 64,
+    "batch": 16,
+    "width": 64,
+    "heads": 4,
+    "layers": 2,
+    "seed": 42,
+    "threads": 2,
+    "eval_every": 50,
+    "data": "corpus.txt",
+    "out": "runs-v2",
+    "device": "auto",
+    "architecture": "v2",
+    "lr": 0.001,
+    "dropout": 0.1
+  },
+  "device": "cpu",
+  "torch_version": "2.10.0+cpu",
+  "corpus_sha256": "4f4e7985a975d4a542b9488556ae6b75cb8ec312fc4003f53a23e3e31aa88852",
+  "parameters": 120064,
+  "seconds": 9.296258069000032,
+  "history": [
+    {
+      "step": 0,
+      "train": 5.549586772918701,
+      "validation": 5.5578203201293945,
+      "validation_perplexity": 259.25712247820974
+    },
+    {
+      "step": 50,
+      "train": 2.6519843141237893,
+      "validation": 2.645847658316294,
+      "validation_perplexity": 14.095388093552138
+    },
+    {
+      "step": 100,
+      "train": 1.951542963584264,
+      "validation": 1.951382040977478,
+      "validation_perplexity": 7.038408230464553
+    },
+    {
+      "step": 150,
+      "train": 1.6574613054593403,
+      "validation": 1.656848003466924,
+      "validation_perplexity": 5.242759613313559
+    },
+    {
+      "step": 200,
+      "train": 1.4310702582200368,
+      "validation": 1.4291061560312908,
+      "validation_perplexity": 4.174965755656811
+    },
+    {
+      "step": 250,
+      "train": 1.2690040667851765,
+      "validation": 1.271392693122228,
+      "validation_perplexity": 3.565815192136439
+    },
+    {
+      "step": 300,
+      "train": 1.1934832632541656,
+      "validation": 1.1941039661566417,
+      "validation_perplexity": 3.3005989967144975
+    }
+  ]
+}

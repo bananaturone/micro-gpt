@@ -1,80 +1,39 @@
-# MicroGPT
+# MicroGPT v2
 
-A tiny character-level GPT built from scratch with PyTorch. Explore how a decoder-only Transformer learns to predict the next character, without pretrained weights or Transformer libraries.
+A compact decoder-only Transformer trained from scratch with PyTorch. This educational project compares a manual-attention baseline with an updated architecture using tied embeddings, optimized causal attention, dropout and controlled initialization.
 
-## What's inside
-
-- Character tokenization with learned token and position embeddings
-- Causal, multi-head self-attention
-- Pre-normalized Transformer blocks with residual connections and GELU feed-forward layers
-- Next-character training with cross-entropy and AdamW
-- Autoregressive sampling with a configurable temperature
-- Automatic CUDA selection when available, with CPU support
-
-The model has about 105k parameters with the default training configuration.
-
-## Get started
-
-Python 3.10 or later is recommended.
-
-### Windows (PowerShell)
+## Quick start (Windows PowerShell)
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m unittest discover -s tests
-.\.venv\Scripts\python.exe train.py --steps 300
-.\.venv\Scripts\python.exe generate.py --prompt "The " --tokens 200
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe train.py
+.venv\Scripts\python.exe generate.py --prompt "The " --tokens 200
+.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-### Linux or macOS
+On Linux/macOS substitute `.venv/bin/python` for the Windows interpreter path.
+
+## Architecture
+
+UTF-8 bytes (256 possible tokens) -> token and learned positional embeddings -> pre-normalized causal attention and GELU feed-forward blocks -> layer normalization -> vocabulary logits. Input and output embeddings share weights in v2. Training uses AdamW, gradient clipping, warmup and cosine decay. Generation supports greedy decoding, temperature and top-k sampling. The best validation checkpoint and final checkpoint are saved separately.
+
+## Reproduce the comparison
 
 ```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m unittest discover -s tests
-.venv/bin/python train.py --steps 300
-.venv/bin/python generate.py --prompt "The " --tokens 200
+python train.py --architecture v1 --out runs-v1
+python train.py --architecture v2 --out runs-v2
 ```
 
-Training saves a checkpoint and metrics under `runs/`. Checkpoints are ignored by Git; run training before generation.
+Both variants use the same byte tokenizer, corpus, training schedule, batch sequence, seed, context and fixed evaluation batches. The v1 baseline uses the original model architecture, not the original training pipeline. Results below are measured on CPU using PyTorch 2.10.0, 300 updates, seed 42.
 
-## Experiments
+| Architecture | Parameters | Final validation loss | Byte perplexity | Seconds |
+|---|---:|---:|---:|---:|
+| v1 | 136,576 | 1.5234 | 4.588 | 6.82 |
+| v2 | 120,064 | 1.1941 | 3.301 | 9.30 |
 
-The included `corpus.txt` is a small synthetic dataset: four original sentences repeated 40 times. Training uses a contiguous 90/10 split. In a reference CPU run (seed 42, context 32, width 64, four heads, two layers, batch size 16), the training loss fell from 3.382 to 0.100 and validation loss from 3.386 to 0.099 over 300 updates. See [`results/metrics.json`](results/metrics.json) for the recorded measurements.
+Raw metrics and a generated sample are in `results/`. Eight unit tests cover causality, gradients, tied weights, context bounds and generation behavior. GitHub Actions runs the tests on pushes and pull requests.
 
-**Important:** Because the repeated sentences occur on both sides of the split, validation loss reflects learning familiar patterns, not generalization. This project is a learning exercise, not a capable or production-ready language model. Results may vary by hardware and PyTorch version. The tests cover tensor shapes, gradient flow, causal masking, and generation length, not language quality.
+## Limitations
 
-## Common options
-
-Train with a different dataset or configuration:
-
-```bash
-python train.py --data corpus.txt --steps 300 --context 32 --batch 16 --seed 42 --out runs
-```
-
-Generate from a trained checkpoint:
-
-```bash
-python generate.py --checkpoint runs/model.pt --prompt "The " --tokens 200 --temperature 0.8
-```
-
-Training options include `--device auto|cpu|cuda` and `--threads`; generation rejects prompt characters that are not in the training vocabulary.
-
-## Project layout
-
-```text
-micro-gpt/
-+-- model.py              # Attention, Transformer blocks, GPT, and sampling
-+-- train.py              # Tokenization, training, evaluation, and checkpoints
-+-- generate.py           # Checkpoint-based text generation
-+-- corpus.txt            # Small synthetic training corpus
-+-- tests/test_model.py   # Focused model behavior tests
-+-- results/metrics.json  # Reference training measurements
-```
-
-## Ideas to explore
-
-- Train on a larger, appropriately licensed text corpus with document-level splits.
-- Compare context lengths and model widths under a fixed compute budget.
-- Evaluate held-out loss against a simple bigram baseline.
+The bundled corpus is synthetic, consisting of shuffled combinations of sentence templates. Validation holds out text, not entire grammatical patterns. This experiment measures learning on a narrow distribution, not general language ability. Only one seed was tested; architecture changes are bundled, so individual effects cannot be isolated. Timing is hardware dependent and includes evaluation and checkpointing. Byte-level perplexity is not directly comparable to subword perplexity. No KV cache or pretrained weights are used. Checkpoints are generated locally and excluded from Git. The license is intentionally left for the repository owner to choose.
