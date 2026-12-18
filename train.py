@@ -2,12 +2,13 @@ import argparse, json, math, time, hashlib
 from pathlib import Path
 import torch
 from model import GPT
+from modern import GPT as Modern
 from baseline import GPT as Baseline
 
 def main():
     p=argparse.ArgumentParser()
     for name,default in [('steps',300),('context',64),('batch',16),('width',64),('heads',4),('layers',2),('seed',42),('threads',2),('eval-every',50)]: p.add_argument('--'+name,type=int,default=default)
-    p.add_argument('--data',default='corpus.txt'); p.add_argument('--out',default='runs'); p.add_argument('--device',default='auto'); p.add_argument('--architecture',choices=['v1','v2'],default='v2'); p.add_argument('--lr',type=float,default=.001); p.add_argument('--dropout',type=float,default=.1)
+    p.add_argument('--data',default='corpus.txt'); p.add_argument('--out',default='runs'); p.add_argument('--device',default='auto'); p.add_argument('--architecture',choices=['v1','v2','v3'],default='v3'); p.add_argument('--lr',type=float,default=.001); p.add_argument('--dropout',type=float,default=.1)
     a=p.parse_args()
     if min(a.steps,a.context,a.batch,a.width,a.heads,a.layers,a.threads,a.eval_every)<=0 or a.lr<=0: p.error('positive settings required')
     torch.manual_seed(a.seed); torch.set_num_threads(a.threads)
@@ -19,8 +20,8 @@ def main():
         idx=torch.randint(len(split)-a.context,(a.batch,),generator=g)[:,None]+torch.arange(a.context)
         return split[idx].to(device),split[idx+1].to(device)
     config=dict(vocab=256,context=a.context,width=a.width,heads=a.heads,layers=a.layers)
-    if a.architecture=='v2': config['dropout']=a.dropout
-    model=(GPT if a.architecture=='v2' else Baseline)(**config).to(device)
+    if a.architecture!='v1': config['dropout']=a.dropout
+    model=({'v1':Baseline,'v2':GPT,'v3':Modern}[a.architecture])(**config).to(device)
     opt=torch.optim.AdamW(model.parameters(),lr=a.lr); history=[]; start=time.perf_counter(); best=float('inf'); out=Path(a.out); out.mkdir(parents=True,exist_ok=True)
     for step in range(a.steps+1):
         if step%a.eval_every==0 or step==a.steps:

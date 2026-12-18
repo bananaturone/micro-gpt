@@ -1,0 +1,56 @@
+{
+  "settings": {
+    "steps": 100,
+    "context": 64,
+    "batch": 16,
+    "width": 64,
+    "heads": 4,
+    "layers": 2,
+    "seed": 42,
+    "threads": 2,
+    "eval_every": 25,
+    "data": "corpus.txt",
+    "out": "/tmp/mg2",
+    "device": "auto",
+    "architecture": "v2",
+    "lr": 0.001,
+    "dropout": 0.1
+  },
+  "device": "cpu",
+  "torch_version": "2.10.0+cpu",
+  "corpus_sha256": "4f4e7985a975d4a542b9488556ae6b75cb8ec312fc4003f53a23e3e31aa88852",
+  "parameters": 120064,
+  "seconds": 2.6723685609999848,
+  "history": [
+    {
+      "step": 0,
+      "train": 5.549586772918701,
+      "validation": 5.5578203201293945,
+      "validation_perplexity": 259.25712247820974
+    },
+    {
+      "step": 25,
+      "train": 3.5210243662198386,
+      "validation": 3.5181521574656167,
+      "validation_perplexity": 33.72205780326116
+    },
+    {
+      "step": 50,
+      "train": 2.67331733306249,
+      "validation": 2.6673582990964255,
+      "validation_perplexity": 14.401873454066909
+    },
+    {
+      "step": 75,
+      "train": 2.417417605717977,
+      "validation": 2.409284750620524,
+      "validation_perplexity": 11.126000433551551
+    },
+    {
+      "step": 100,
+      "train": 2.3404348293940225,
+      "validation": 2.3344151377677917,
+      "validation_perplexity": 10.323420384700682
+    }
+  ]
+}
